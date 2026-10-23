@@ -7,22 +7,25 @@ Evaluación N.° 2 — Programación Backend.
 ## Modelo de datos
 
 ```
-User (Django) ──< Tablero >── miembros (M2M) ── User
-                    │
-                    ├──< Columna ──< Tarea >── etiquetas (M2M) ── Etiqueta
-                    │                 │  └── asignado ── User
-                    └──< Etiqueta     └──< Comentario ── autor ── User
+Usuario ──< Tablero >── miembros (M2M) ── Usuario
+               │
+               ├──< Columna ──< Tarea >── etiquetas (M2M) ── Etiqueta
+               │                 │  └── asignado ── Usuario
+               └──< Etiqueta     └──< Comentario ── autor ── Usuario
 ```
 
 | Modelo | Descripción | Campos principales |
 | --- | --- | --- |
-| `Tablero` | Espacio de trabajo de un equipo | `nombre`, `descripcion`, `propietario` (FK User), `miembros` (M2M User), `archivado` |
+| `Usuario` | Usuario del sistema. Extiende `AbstractUser` de Django, por lo que mantiene login, contraseñas y permisos | campos de `AbstractUser` (`username`, `email`, `first_name`, `last_name`…) + `telefono`, `fecha_nacimiento`, `biografia` |
+| `Tablero` | Espacio de trabajo de un equipo | `nombre`, `descripcion`, `propietario` (FK Usuario), `miembros` (M2M Usuario), `archivado` |
 | `Columna` | Etapa del flujo (Por hacer, En curso, Hecho…) | `tablero` (FK), `nombre`, `orden`, `limite_wip` |
 | `Etiqueta` | Clasificación de tareas dentro de un tablero | `tablero` (FK), `nombre`, `color` |
-| `Tarea` | Tarjeta de trabajo | `columna` (FK), `titulo`, `descripcion`, `prioridad`, `fecha_limite`, `orden`, `asignado` (FK User), `etiquetas` (M2M) |
-| `Comentario` | Comentario sobre una tarea | `tarea` (FK), `autor` (FK User), `contenido` |
+| `Tarea` | Tarjeta de trabajo | `columna` (FK), `titulo`, `descripcion`, `prioridad`, `fecha_limite`, `orden`, `asignado` (FK Usuario), `etiquetas` (M2M) |
+| `Comentario` | Comentario sobre una tarea | `tarea` (FK), `autor` (FK Usuario), `contenido` |
 
-Todos los modelos incluyen `created_at` y `updated_at`.
+Django usa `Usuario` en lugar del `User` por defecto gracias a `AUTH_USER_MODEL = 'kanbanx.Usuario'` en `settings.py`, y en el admin se registra con `UserAdmin`, agregando los campos nuevos en la sección "Datos adicionales".
+
+Todos los modelos (excepto `Usuario`) incluyen `created_at` y `updated_at`.
 Prioridades válidas para `Tarea`: `BAJA`, `MEDIA`, `ALTA`, `URGENTE`.
 
 ## Estructura del proyecto
@@ -30,8 +33,9 @@ Prioridades válidas para `Tarea`: `BAJA`, `MEDIA`, `ALTA`, `URGENTE`.
 ```
 kanbanx/
 ├── kanbanx/                 # Aplicación
+│   ├── fixtures/            # Datos iniciales (datos_iniciales.json)
 │   ├── migrations/          # Migraciones del modelo
-│   ├── templates/           # bienvenida.html, 404.html
+│   ├── templates/           # base.html, bienvenida.html, 404.html
 │   ├── admin.py             # Registro del modelo en Django Admin
 │   ├── models.py            # Modelo de datos
 │   ├── serializer.py        # Serializadores (ModelSerializer)
@@ -39,7 +43,7 @@ kanbanx/
 │   └── views.py             # ModelViewSet de cada modelo
 ├── motor_django/            # Configuración de Django (settings.py, urls.py)
 ├── sql/                     # Scripts SQL de base de datos, usuario y permisos
-├── .env.example             # Plantilla de variables de entorno
+├── .env                     # Variables de entorno (SECRET_KEY y conexión a la DB)
 ├── manage.py
 └── requirements.txt
 ```
@@ -70,7 +74,7 @@ kanbanx/
 
     > Antes de ejecutar `02_crear_usuario.sql`, reemplazar `'mi_password'` por la contraseña que se usará en el `.env`.
 
-4. **Variables de entorno:** copiar `.env.example` a `.env` (junto a `manage.py`) y completar los valores:
+4. **Variables de entorno:** el archivo `.env` (junto a `manage.py`) contiene la `SECRET_KEY` y los datos de conexión. Ajustar `DB_HOST` y `DB_PASSWORD` según el servidor MySQL que se use. Variables que debe tener:
 
     ```
     SECRET_KEY='cadena_de_caracteres_django_secret_key'
@@ -106,7 +110,15 @@ kanbanx/
     python manage.py createsuperuser
     ```
 
-7. **Iniciar el servidor:**
+7. **Cargar los datos iniciales** desde `kanbanx/fixtures/datos_iniciales.json`: un tablero de ejemplo con las columnas *Por hacer*, *En curso* y *Hecho*, y las etiquetas *Bug*, *Mejora* y *Documentación*.
+
+    ```
+    python manage.py loaddata datos_iniciales
+    ```
+
+    > El tablero de ejemplo tiene como propietario al usuario con `id = 1`, por lo que este paso debe hacerse **después** de crear el superusuario en una base recién creada.
+
+8. **Iniciar el servidor:**
 
     ```
     python manage.py runserver
@@ -120,6 +132,7 @@ URL base de la API: `http://127.0.0.1:8000/kanbanx/`
 
 | Recurso | Lista / Crear | Detalle / Editar / Eliminar |
 | --- | --- | --- |
+| Usuarios | `/kanbanx/usuarios/` | `/kanbanx/usuarios/{id}/` |
 | Tableros | `/kanbanx/tableros/` | `/kanbanx/tableros/{id}/` |
 | Columnas | `/kanbanx/columnas/` | `/kanbanx/columnas/{id}/` |
 | Etiquetas | `/kanbanx/etiquetas/` | `/kanbanx/etiquetas/{id}/` |
@@ -137,10 +150,25 @@ Cada recurso usa un `ModelViewSet`, que expone:
 | `PATCH` | `/recurso/{id}/` | Modificar campos de un registro |
 | `DELETE` | `/recurso/{id}/` | Eliminar un registro |
 
+> El serializador de `Usuario` no incluye el campo `password`, para no exponer el hash de la contraseña. Las contraseñas se asignan con `createsuperuser` o desde Django Admin.
+
 Otras rutas:
 
 - `http://127.0.0.1:8000/` — página de bienvenida.
 - `http://127.0.0.1:8000/admin/` — Django Admin (CRUD de todos los modelos).
+- Cualquier ruta inexistente muestra la página `404.html` (requiere `DEBUG=False`).
+
+## Plantillas
+
+Las vistas HTML heredan de `kanbanx/templates/base.html`, que contiene el esqueleto común (`<head>`, fuentes, colores, reset y estilos de botones) y define tres bloques:
+
+| Bloque | Uso |
+| --- | --- |
+| `{% block titulo %}` | Título de la pestaña |
+| `{% block estilos %}` | Estilos propios de cada página (se cargan después de los globales, por lo que pueden sobrescribirlos) |
+| `{% block contenido %}` | Contenido del `<body>` |
+
+`bienvenida.html` y `404.html` extienden la base con `{% extends "base.html" %}` y rellenan esos bloques.
 
 ### Formato de fechas
 
