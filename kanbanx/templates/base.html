@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}KanbanX{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --paper:#EEF0E8;
+        --paper-deep:#E3E6DB;
+        --ink:#1C2321;
+        --ink-soft:#4B534E;
+        --line:#C9CDBF;
+        --coral:#FF6B4A;
+        --coral-ink:#7A2E1B;
+        --sun:#FFC94A;
+        --sun-ink:#6B4E00;
+        --sky:#5B8DEF;
+        --sky-ink:#12275C;
+        --indigo:#2C2F6B;
+        --white:#FBFAF6;
+
+        --font-display: 'Space Grotesk', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+      }
+
+      *{ box-sizing:border-box; margin:0; padding:0; }
+      html{ scroll-behavior:smooth; }
+      body{
+        background:var(--paper);
+        color:var(--ink);
+        font-family:var(--font-body);
+        line-height:1.5;
+        -webkit-font-smoothing:antialiased;
+      }
+      img,svg{ display:block; max-width:100%; }
+      a{ color:inherit; }
+      button{ font-family:inherit; cursor:pointer; }
+
+      :focus-visible{
+        outline:2px solid var(--indigo);
+        outline-offset:3px;
+      }
+
+      .wrap{
+        max-width:1180px;
+        margin:0 auto;
+        padding:0 32px;
+      }
+
+      @media (prefers-reduced-motion: reduce){
+        *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+      }
+
+      /* ---------- BOTONES ---------- */
+      .btn-primary{
+        background:var(--ink);
+        color:var(--white);
+        border:none;
+        border-radius:9px;
+        padding:14px 24px;
+        font-size:15.5px;
+        font-weight:600;
+        transition:transform 0.15s ease, background 0.15s ease;
+      }
+      .btn-primary:hover{ background:var(--indigo); transform:translateY(-1px); }
+      .btn-ghost{
+        background:transparent;
+        color:var(--ink);
+        border:1px solid var(--ink);
+        border-radius:9px;
+        padding:14px 24px;
+        font-size:15.5px;
+        font-weight:600;
+        transition:background 0.15s ease;
+      }
+      .btn-ghost:hover{ background:var(--white); }
+    </style>
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+    {% block contenido %}
+    <p>Contenido por defecto.</p>
+    {% endblock %}
+</body>
+</html>
