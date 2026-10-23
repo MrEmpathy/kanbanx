@@ -1,0 +1,51 @@
+[
+    {
+        "model": "kanbanx.tablero",
+        "pk": 1,
+        "fields": {
+            "nombre": "Tablero de ejemplo",
+            "descripcion": "Tablero inicial de KanbanX",
+            "propietario": 1,
+            "miembros": [1],
+            "archivado": false,
+            "created_at": "2026-10-23T00:00:00Z",
+            "updated_at": "2026-10-23T00:00:00Z"
+        }
+    },
+    {
+        "model": "kanbanx.columna",
+        "pk": 1,
+        "fields": {"tablero": 1, "nombre": "Por hacer", "orden": 1, "limite_wip": null,
+                   "created_at": "2026-10-23T00:00:00Z", "updated_at": "2026-10-23T00:00:00Z"}
+    },
+    {
+        "model": "kanbanx.columna",
+        "pk": 2,
+        "fields": {"tablero": 1, "nombre": "En curso", "orden": 2, "limite_wip": 3,
+                   "created_at": "2026-10-23T00:00:00Z", "updated_at": "2026-10-23T00:00:00Z"}
+    },
+    {
+        "model": "kanbanx.columna",
+        "pk": 3,
+        "fields": {"tablero": 1, "nombre": "Hecho", "orden": 3, "limite_wip": null,
+                   "created_at": "2026-10-23T00:00:00Z", "updated_at": "2026-10-23T00:00:00Z"}
+    },
+    {
+        "model": "kanbanx.etiqueta",
+        "pk": 1,
+        "fields": {"tablero": 1, "nombre": "Bug", "color": "#FF6B4A",
+                   "created_at": "2026-10-23T00:00:00Z", "updated_at": "2026-10-23T00:00:00Z"}
+    },
+    {
+        "model": "kanbanx.etiqueta",
+        "pk": 2,
+        "fields": {"tablero": 1, "nombre": "Mejora", "color": "#5B8DEF",
+                   "created_at": "2026-10-23T00:00:00Z", "updated_at": "2026-10-23T00:00:00Z"}
+    },
+    {
+        "model": "kanbanx.etiqueta",
+        "pk": 3,
+        "fields": {"tablero": 1, "nombre": "Documentación", "color": "#FFC94A",
+                   "created_at": "2026-10-23T00:00:00Z", "updated_at": "2026-10-23T00:00:00Z"}
+    }
+]
