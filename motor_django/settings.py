@@ -130,6 +130,15 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
+# Autenticación
+
+LOGIN_URL = 'login'
+
+LOGIN_REDIRECT_URL = 'listado_tableros'
+
+LOGOUT_REDIRECT_URL = 'bienvenida'
+
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
