@@ -1,0 +1,50 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Tareas | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Tareas</h1>
+    <p>Tarjetas de trabajo de todos los tableros.</p>
+  </div>
+  <a href="{% url 'crear_tarea' %}" class="btn btn-primary">+ Agregar Tarea</a>
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Título</th>
+        <th>Tablero / Columna</th>
+        <th>Prioridad</th>
+        <th>Fecha Límite</th>
+        <th>Asignado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tarea in object_list %}
+      <tr>
+        <td>{{ tarea.id }}</td>
+        <td><strong>{{ tarea.titulo }}</strong></td>
+        <td>{{ tarea.columna.tablero.nombre }} / {{ tarea.columna.nombre }}</td>
+        <td><span class="badge badge-{{ tarea.prioridad }}">{{ tarea.get_prioridad_display }}</span></td>
+        <td>{{ tarea.fecha_limite|date:"d-m-Y"|default:"--" }}</td>
+        <td>{{ tarea.asignado|default:"Sin asignar" }}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_tarea' tarea.id %}" class="btn btn-info btn-sm" title="Detalle Tarea">Ver</a>
+            <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-warning btn-sm" title="Editar Tarea">Editar</a>
+            <a href="{% url 'eliminar_tarea' tarea.id %}" class="btn btn-danger btn-sm" title="Eliminar Tarea">Eliminar</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="vacio">No se encontraron tareas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -39,6 +39,8 @@
   .nav-links a{ text-decoration:none; }
   .nav-links a:hover{ color:var(--ink); }
   .nav-cta{
+    display:inline-block;
+    text-decoration:none;
     background:var(--ink);
     color:var(--white);
     border:none;
@@ -406,7 +408,11 @@
       <a href="#how">Cómo funciona</a>
       <a href="#stats">Equipos</a>
     </nav>
-    <button class="nav-cta">Empezar gratis</button>
+    {% if user.is_authenticated %}
+    <a href="{% url 'listado_tableros' %}" class="nav-cta">Ir a mis tableros</a>
+    {% else %}
+    <a href="{% url 'login' %}" class="nav-cta">Iniciar sesión</a>
+    {% endif %}
   </div>
 </header>
 
@@ -417,8 +423,8 @@
       <h1 class="hero-title">El trabajo de tu equipo, siempre a la vista.</h1>
       <p class="hero-sub">KanbanX ordena cada tarea en tableros claros, para que nadie tenga que preguntar qué sigue. Arrastra, asigna y avanza, todo en un solo lugar.</p>
       <div class="hero-actions">
-        <button class="btn-primary">Crear tu primer tablero</button>
-        <button class="btn-ghost">Ver cómo funciona</button>
+        <a href="{% url 'crear_tablero' %}" class="btn-primary">Crear tu primer tablero</a>
+        <a href="#how" class="btn-ghost">Ver cómo funciona</a>
       </div>
       <p class="hero-note">Gratis para equipos de hasta 5 personas. Sin tarjeta de crédito.</p>
     </div>
@@ -556,7 +562,7 @@
 
 <div class="cta-band">
   <h2>Tu próximo sprint empieza en un tablero vacío.</h2>
-  <button class="btn-primary">Crear tu primer tablero</button>
+  <a href="{% url 'crear_tablero' %}" class="btn-primary">Crear tu primer tablero</a>
 </div>
 
 <footer>

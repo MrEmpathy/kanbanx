@@ -1,0 +1,50 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Usuarios | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Usuarios</h1>
+    <p>Personas que trabajan en los tableros.</p>
+  </div>
+  <a href="{% url 'crear_usuario' %}" class="btn btn-primary">+ Agregar Usuario</a>
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Usuario</th>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Teléfono</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for usuario in object_list %}
+      <tr>
+        <td>{{ usuario.id }}</td>
+        <td><strong>{{ usuario.username }}</strong></td>
+        <td>{{ usuario.get_full_name|default:"--" }}</td>
+        <td>{{ usuario.email|default:"--" }}</td>
+        <td>{{ usuario.telefono|default:"--" }}</td>
+        <td>{% if usuario.is_active %}<span class="badge badge-BAJA">Activo</span>{% else %}<span class="badge">Inactivo</span>{% endif %}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_usuario' usuario.id %}" class="btn btn-info btn-sm" title="Detalle Usuario">Ver</a>
+            <a href="{% url 'editar_usuario' usuario.id %}" class="btn btn-warning btn-sm" title="Editar Usuario">Editar</a>
+            <a href="{% url 'eliminar_usuario' usuario.id %}" class="btn btn-danger btn-sm" title="Eliminar Usuario">Eliminar</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="vacio">No se encontraron usuarios.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

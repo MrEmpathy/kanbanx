@@ -1,0 +1,48 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Comentarios | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Comentarios</h1>
+    <p>Conversaciones sobre las tareas.</p>
+  </div>
+  <a href="{% url 'crear_comentario' %}" class="btn btn-primary">+ Agregar Comentario</a>
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Tarea</th>
+        <th>Autor</th>
+        <th>Contenido</th>
+        <th>Fecha</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for comentario in object_list %}
+      <tr>
+        <td>{{ comentario.id }}</td>
+        <td>{{ comentario.tarea.titulo }}</td>
+        <td>{{ comentario.autor }}</td>
+        <td>{{ comentario.contenido|truncatechars:60 }}</td>
+        <td>{{ comentario.created_at|date:"d-m-Y H:i" }}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_comentario' comentario.id %}" class="btn btn-info btn-sm" title="Detalle Comentario">Ver</a>
+            <a href="{% url 'editar_comentario' comentario.id %}" class="btn btn-warning btn-sm" title="Editar Comentario">Editar</a>
+            <a href="{% url 'eliminar_comentario' comentario.id %}" class="btn btn-danger btn-sm" title="Eliminar Comentario">Eliminar</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="vacio">No se encontraron comentarios.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

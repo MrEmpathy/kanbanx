@@ -1,0 +1,45 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}{{ titulo }} | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <div class="migas"><a href="{% url url_volver %}">← Volver al listado</a></div>
+    <h1>{{ titulo }}</h1>
+    {% if object %}<p>Modificando: <strong>{{ object }}</strong></p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <form action="" method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alerta-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-grid">
+      {% for campo in form %}
+      <div class="campo {% if campo.widget_type == 'textarea' or campo.widget_type == 'selectmultiple' or campo.widget_type == 'checkboxselectmultiple' %}ancho{% endif %}">
+        {% if campo.widget_type == 'checkbox' %}
+          <label class="form-label" style="display:flex;align-items:center;gap:8px;">
+            {{ campo }} {{ campo.label }}
+          </label>
+        {% else %}
+          <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}{% if campo.field.required %} *{% endif %}</label>
+          {{ campo }}
+        {% endif %}
+        {% if campo.help_text %}<div class="ayuda">{{ campo.help_text|safe }}</div>{% endif %}
+        {% for error in campo.errors %}<div class="error">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="pie-acciones" style="justify-content:flex-end;">
+      <a href="{% url url_volver %}" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Etiquetas | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Etiquetas</h1>
+    <p>Clasificación de las tareas dentro de cada tablero.</p>
+  </div>
+  <a href="{% url 'crear_etiqueta' %}" class="btn btn-primary">+ Agregar Etiqueta</a>
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Nombre</th>
+        <th>Color</th>
+        <th>Tablero</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for etiqueta in object_list %}
+      <tr>
+        <td>{{ etiqueta.id }}</td>
+        <td><strong>{{ etiqueta.nombre }}</strong></td>
+        <td><span class="color-dot" style="background:{{ etiqueta.color }}"></span><code>{{ etiqueta.color }}</code></td>
+        <td>{{ etiqueta.tablero.nombre }}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_etiqueta' etiqueta.id %}" class="btn btn-info btn-sm" title="Detalle Etiqueta">Ver</a>
+            <a href="{% url 'editar_etiqueta' etiqueta.id %}" class="btn btn-warning btn-sm" title="Editar Etiqueta">Editar</a>
+            <a href="{% url 'eliminar_etiqueta' etiqueta.id %}" class="btn btn-danger btn-sm" title="Eliminar Etiqueta">Eliminar</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="vacio">No se encontraron etiquetas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

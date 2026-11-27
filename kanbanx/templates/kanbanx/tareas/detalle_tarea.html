@@ -1,0 +1,49 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}{{ tarea.titulo }} | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <div class="migas"><a href="{% url 'listado_tareas' %}">Tareas</a> / {{ tarea.id }}</div>
+    <h1>{{ tarea.titulo }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="detalle">
+    <dt>Id</dt><dd>{{ tarea.id }}</dd>
+    <dt>Título</dt><dd>{{ tarea.titulo }}</dd>
+    <dt>Descripción</dt><dd>{{ tarea.descripcion|default:"--"|linebreaksbr }}</dd>
+    <dt>Tablero</dt><dd><a href="{% url 'detalle_tablero' tarea.columna.tablero.id %}">{{ tarea.columna.tablero.nombre }}</a></dd>
+    <dt>Columna</dt><dd><a href="{% url 'detalle_columna' tarea.columna.id %}">{{ tarea.columna.nombre }}</a></dd>
+    <dt>Prioridad</dt><dd><span class="badge badge-{{ tarea.prioridad }}">{{ tarea.get_prioridad_display }}</span></dd>
+    <dt>Fecha Límite</dt><dd>{{ tarea.fecha_limite|date:"d-m-Y"|default:"--" }}</dd>
+    <dt>Orden</dt><dd>{{ tarea.orden }}</dd>
+    <dt>Asignado a</dt><dd>{% if tarea.asignado %}<a href="{% url 'detalle_usuario' tarea.asignado.id %}">{{ tarea.asignado }}</a>{% else %}Sin asignar{% endif %}</dd>
+    <dt>Etiquetas</dt>
+    <dd>{% for etiqueta in tarea.etiquetas.all %}<span class="badge"><span class="color-dot" style="background:{{ etiqueta.color }}"></span>{{ etiqueta.nombre }}</span> {% empty %}--{% endfor %}</dd>
+    <dt>Fecha Creación</dt><dd>{{ tarea.created_at|date:"d-m-Y H:i" }}</dd>
+    <dt>Fecha Actualización</dt><dd>{{ tarea.updated_at|date:"d-m-Y H:i" }}</dd>
+  </dl>
+
+  <div class="seccion">
+    <h2>Comentarios</h2>
+    {% for comentario in tarea.comentarios.all %}
+      <div style="border-top:1px solid var(--line);padding:12px 0;">
+        <div class="ayuda"><strong>{{ comentario.autor }}</strong> · {{ comentario.created_at|date:"d-m-Y H:i" }} · <a href="{% url 'detalle_comentario' comentario.id %}">ver</a></div>
+        <div>{{ comentario.contenido|linebreaksbr }}</div>
+      </div>
+    {% empty %}
+      <p class="ayuda">Esta tarea no tiene comentarios.</p>
+    {% endfor %}
+    <a href="{% url 'crear_comentario' %}" class="btn btn-ghost btn-sm" style="margin-top:10px;">+ Agregar Comentario</a>
+  </div>
+
+  <div class="pie-acciones">
+    <a href="{% url 'listado_tareas' %}" class="btn btn-ghost">← Volver</a>
+    <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-warning">Editar</a>
+    <a href="{% url 'eliminar_tarea' tarea.id %}" class="btn btn-danger">Eliminar</a>
+  </div>
+</div>
+{% endblock %}

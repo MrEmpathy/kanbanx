@@ -1,0 +1,48 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Tableros | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Tableros</h1>
+    <p>Espacios de trabajo de cada equipo.</p>
+  </div>
+  <a href="{% url 'crear_tablero' %}" class="btn btn-primary">+ Agregar Tablero</a>
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Nombre</th>
+        <th>Propietario</th>
+        <th>Miembros</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tablero in object_list %}
+      <tr>
+        <td>{{ tablero.id }}</td>
+        <td><strong>{{ tablero.nombre }}</strong></td>
+        <td>{{ tablero.propietario }}</td>
+        <td>{{ tablero.miembros.count }}</td>
+        <td>{% if tablero.archivado %}<span class="badge">Archivado</span>{% else %}<span class="badge badge-BAJA">Activo</span>{% endif %}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_tablero' tablero.id %}" class="btn btn-info btn-sm" title="Detalle Tablero">Ver</a>
+            <a href="{% url 'editar_tablero' tablero.id %}" class="btn btn-warning btn-sm" title="Editar Tablero">Editar</a>
+            <a href="{% url 'eliminar_tablero' tablero.id %}" class="btn btn-danger btn-sm" title="Eliminar Tablero">Eliminar</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="vacio">No se encontraron tableros.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

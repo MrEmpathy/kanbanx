@@ -1,0 +1,31 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Etiqueta {{ etiqueta.nombre }} | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <div class="migas"><a href="{% url 'listado_etiquetas' %}">Etiquetas</a> / {{ etiqueta.id }}</div>
+    <h1><span class="color-dot" style="background:{{ etiqueta.color }};width:20px;height:20px;"></span>{{ etiqueta.nombre }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="detalle">
+    <dt>Id</dt><dd>{{ etiqueta.id }}</dd>
+    <dt>Nombre</dt><dd>{{ etiqueta.nombre }}</dd>
+    <dt>Color</dt><dd><span class="color-dot" style="background:{{ etiqueta.color }}"></span><code>{{ etiqueta.color }}</code></dd>
+    <dt>Tablero</dt><dd><a href="{% url 'detalle_tablero' etiqueta.tablero.id %}">{{ etiqueta.tablero.nombre }}</a></dd>
+    <dt>Tareas</dt>
+    <dd>{% for tarea in etiqueta.tareas.all %}<a href="{% url 'detalle_tarea' tarea.id %}">{{ tarea.titulo }}</a>{% if not forloop.last %}, {% endif %}{% empty %}--{% endfor %}</dd>
+    <dt>Fecha Creación</dt><dd>{{ etiqueta.created_at|date:"d-m-Y H:i" }}</dd>
+    <dt>Fecha Actualización</dt><dd>{{ etiqueta.updated_at|date:"d-m-Y H:i" }}</dd>
+  </dl>
+
+  <div class="pie-acciones">
+    <a href="{% url 'listado_etiquetas' %}" class="btn btn-ghost">← Volver</a>
+    <a href="{% url 'editar_etiqueta' etiqueta.id %}" class="btn btn-warning">Editar</a>
+    <a href="{% url 'eliminar_etiqueta' etiqueta.id %}" class="btn btn-danger">Eliminar</a>
+  </div>
+</div>
+{% endblock %}

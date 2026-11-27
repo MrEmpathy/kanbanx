@@ -1,0 +1,48 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Columnas | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Columnas</h1>
+    <p>Etapas del flujo de trabajo de cada tablero.</p>
+  </div>
+  <a href="{% url 'crear_columna' %}" class="btn btn-primary">+ Agregar Columna</a>
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Tablero</th>
+        <th>Nombre</th>
+        <th>Orden</th>
+        <th>Límite WIP</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for columna in object_list %}
+      <tr>
+        <td>{{ columna.id }}</td>
+        <td>{{ columna.tablero.nombre }}</td>
+        <td><strong>{{ columna.nombre }}</strong></td>
+        <td>{{ columna.orden }}</td>
+        <td>{{ columna.limite_wip|default:"Sin límite" }}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_columna' columna.id %}" class="btn btn-info btn-sm" title="Detalle Columna">Ver</a>
+            <a href="{% url 'editar_columna' columna.id %}" class="btn btn-warning btn-sm" title="Editar Columna">Editar</a>
+            <a href="{% url 'eliminar_columna' columna.id %}" class="btn btn-danger btn-sm" title="Eliminar Columna">Eliminar</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="vacio">No se encontraron columnas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

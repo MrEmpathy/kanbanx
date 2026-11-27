@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}{{ titulo }} | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <div class="migas"><a href="{% url url_volver %}">← Volver al listado</a></div>
+    <h1>{{ titulo }}</h1>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form action="" method="post">
+    {% csrf_token %}
+    <p style="font-size:16px;">¿Estás seguro de que deseas eliminar <strong>"{{ object }}"</strong>?</p>
+    {% if advertencia %}<p class="error" style="margin-top:10px;">{{ advertencia }}</p>{% endif %}
+    <p class="ayuda" style="margin-top:10px;">Esta acción no se puede deshacer.</p>
+
+    <div class="pie-acciones">
+      <a href="{% url url_volver %}" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-danger solido">Sí, eliminar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

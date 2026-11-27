@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Iniciar sesión | KanbanX{% endblock %}
+
+{% block estilos %}
+<style>
+  .login-page{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .login-card{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:36px; width:100%; max-width:420px; }
+  .login-card h1{ font-family:var(--font-display); font-size:26px; margin-bottom:4px; }
+  .login-card p{ color:var(--ink-soft); font-size:14.5px; }
+  .login-brand{ display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:700; font-size:19px; text-decoration:none; margin-bottom:28px; }
+  .login-brand .dot{ width:12px; height:12px; border-radius:3px; background:var(--coral); }
+  .campo{ display:flex; flex-direction:column; gap:6px; margin-top:18px; }
+  .form-label{ font-weight:600; font-size:14px; }
+  .form-control{ width:100%; font-family:inherit; font-size:15px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:11px 12px; }
+  .form-control:focus{ outline:2px solid var(--sky); outline-offset:0; }
+  .alerta-error{ background:#FFE0D8; color:var(--coral-ink); border-radius:8px; padding:12px 14px; margin-top:18px; font-size:14px; }
+  .login-card .btn-primary{ width:100%; margin-top:24px; }
+  .volver{ display:block; text-align:center; margin-top:18px; font-size:14px; color:var(--ink-soft); }
+</style>
+{% endblock %}
+
+{% block contenido %}
+<div class="login-page">
+  <div class="login-card">
+    <a class="login-brand" href="{% url 'bienvenida' %}"><span class="dot"></span>KanbanX</a>
+    <h1>Iniciar sesión</h1>
+    <p>Ingresa para gestionar tus tableros, columnas y tareas.</p>
+
+    <form action="" method="post">
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="alerta-error">Usuario o contraseña incorrectos. Intenta nuevamente.</div>
+      {% endif %}
+
+      <div class="campo">
+        <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
+        {{ form.username }}
+      </div>
+      <div class="campo">
+        <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+        {{ form.password }}
+      </div>
+
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+
+    <a class="volver" href="{% url 'bienvenida' %}">← Volver a la página de bienvenida</a>
+  </div>
+</div>
+{% endblock %}

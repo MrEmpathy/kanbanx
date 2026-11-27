@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block estilos %}
+<style>
+  /* ---------- NAVBAR ---------- */
+  .app-nav{
+    background:var(--ink);
+    color:var(--white);
+    position:sticky; top:0; z-index:10;
+  }
+  .app-nav .wrap{
+    display:flex; align-items:center; gap:28px;
+    min-height:64px; flex-wrap:wrap;
+  }
+  .app-brand{
+    font-family:var(--font-display);
+    font-weight:700; font-size:20px;
+    text-decoration:none;
+    display:flex; align-items:center; gap:8px;
+  }
+  .app-brand .dot{ width:12px; height:12px; border-radius:3px; background:var(--coral); }
+  .app-menu{ display:flex; gap:4px; list-style:none; flex-wrap:wrap; flex:1; }
+  .app-menu a{
+    text-decoration:none; font-size:14.5px; font-weight:500;
+    padding:8px 12px; border-radius:7px; color:#D9DCD2;
+  }
+  .app-menu a:hover{ background:rgba(255,255,255,.08); color:var(--white); }
+  .app-menu a.activo{ background:var(--white); color:var(--ink); }
+  .app-user{ display:flex; align-items:center; gap:12px; font-size:14px; color:#D9DCD2; }
+  .app-user form{ margin:0; }
+  .btn-salir{
+    background:transparent; color:var(--white);
+    border:1px solid rgba(255,255,255,.35); border-radius:7px;
+    padding:7px 14px; font-size:14px; font-weight:500;
+  }
+  .btn-salir:hover{ background:rgba(255,255,255,.1); }
+
+  /* ---------- CONTENIDO ---------- */
+  main.app-main{ padding:40px 0 80px; min-height:calc(100vh - 64px); }
+  .page-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:16px; flex-wrap:wrap; margin-bottom:24px;
+  }
+  .page-head h1{ font-family:var(--font-display); font-size:30px; font-weight:700; letter-spacing:-0.5px; }
+  .page-head p{ color:var(--ink-soft); font-size:15px; margin-top:4px; }
+  .migas{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-soft); margin-bottom:8px; }
+  .migas a{ text-decoration:none; }
+  .migas a:hover{ text-decoration:underline; }
+
+  .card{
+    background:var(--white); border:1px solid var(--line);
+    border-radius:14px; padding:28px;
+  }
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    display:inline-flex; align-items:center; gap:6px;
+    text-decoration:none; border:1px solid transparent;
+    border-radius:8px; padding:10px 18px; font-size:14.5px; font-weight:600;
+    line-height:1.2; transition:background .15s ease, transform .15s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn-sm{ padding:6px 11px; font-size:13px; border-radius:7px; }
+  .btn.btn-primary{ background:var(--ink); color:var(--white); }
+  .btn.btn-primary:hover{ background:var(--indigo); }
+  .btn.btn-ghost{ background:transparent; color:var(--ink); border-color:var(--ink); }
+  .btn.btn-ghost:hover{ background:var(--paper-deep); }
+  .btn-info{ background:#DDE7FB; color:var(--sky-ink); }
+  .btn-warning{ background:#FFF0C7; color:var(--sun-ink); }
+  .btn-danger{ background:#FFE0D8; color:var(--coral-ink); }
+  .btn-danger.solido{ background:var(--coral); color:var(--white); }
+  .acciones{ display:flex; gap:6px; flex-wrap:nowrap; }
+
+  /* ---------- TABLAS ---------- */
+  .tabla-wrap{ overflow-x:auto; background:var(--white); border:1px solid var(--line); border-radius:14px; }
+  table.tabla{ width:100%; border-collapse:collapse; font-size:14.5px; }
+  .tabla th{
+    text-align:left; font-family:var(--font-mono); font-size:12px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.5px; color:var(--ink-soft);
+    background:var(--paper-deep); padding:12px 16px; white-space:nowrap;
+  }
+  .tabla td{ padding:12px 16px; border-top:1px solid var(--line); vertical-align:middle; }
+  .tabla tr:hover td{ background:#F6F6F0; }
+  .tabla .vacio{ text-align:center; color:var(--ink-soft); padding:32px; }
+
+  .badge{
+    display:inline-block; font-size:12px; font-weight:600;
+    padding:3px 9px; border-radius:999px; background:var(--paper-deep); color:var(--ink-soft);
+  }
+  .badge-BAJA{ background:#E0EEDF; color:#22502A; }
+  .badge-MEDIA{ background:#DDE7FB; color:var(--sky-ink); }
+  .badge-ALTA{ background:#FFF0C7; color:var(--sun-ink); }
+  .badge-URGENTE{ background:#FFE0D8; color:var(--coral-ink); }
+  .color-dot{ display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:middle; margin-right:6px; border:1px solid rgba(0,0,0,.1); }
+
+  /* ---------- DETALLE ---------- */
+  dl.detalle{ display:grid; grid-template-columns:200px 1fr; gap:0; }
+  dl.detalle dt, dl.detalle dd{ padding:12px 0; border-top:1px solid var(--line); }
+  dl.detalle dt{ font-family:var(--font-mono); font-size:12.5px; text-transform:uppercase; color:var(--ink-soft); padding-top:15px; }
+  dl.detalle dt:first-of-type, dl.detalle dd:first-of-type{ border-top:none; }
+  .seccion{ margin-top:32px; }
+  .seccion h2{ font-family:var(--font-display); font-size:19px; margin-bottom:12px; }
+  .pie-acciones{ display:flex; gap:10px; flex-wrap:wrap; margin-top:28px; }
+
+  /* ---------- FORMULARIOS ---------- */
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px 24px; }
+  .campo{ display:flex; flex-direction:column; gap:6px; }
+  .campo.ancho{ grid-column:1 / -1; }
+  .form-label{ font-weight:600; font-size:14px; }
+  .form-control, .form-select{
+    width:100%; font-family:inherit; font-size:15px; color:var(--ink);
+    background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+  }
+  .form-control:focus, .form-select:focus{ outline:2px solid var(--sky); outline-offset:0; border-color:var(--sky); }
+  textarea.form-control{ resize:vertical; }
+  .form-control-color{ height:44px; width:90px; padding:4px; }
+  .form-check-input{ width:18px; height:18px; accent-color:var(--ink); }
+  /* CheckboxSelectMultiple: <div id="id_campo"><div><label><input> Opción</label></div>...</div> */
+  .campo div[id^="id_"]{ display:flex; flex-wrap:wrap; gap:10px 22px; padding:4px 0; }
+  .campo div[id^="id_"] label{ display:flex; align-items:center; gap:8px; font-size:14.5px; cursor:pointer; }
+  .ayuda{ font-size:12.5px; color:var(--ink-soft); }
+  .ayuda ul{ display:block; padding-left:16px; list-style:disc; }
+  .error{ font-size:13px; color:var(--coral-ink); }
+  .errorlist{ list-style:none; font-size:13px; color:var(--coral-ink); }
+  .alerta-error{ background:#FFE0D8; color:var(--coral-ink); border-radius:8px; padding:12px 16px; margin-bottom:20px; font-size:14px; }
+
+  /* ---------- MENSAJES ---------- */
+  .mensajes{ list-style:none; margin-bottom:20px; display:flex; flex-direction:column; gap:8px; }
+  .mensaje{ padding:12px 16px; border-radius:8px; font-size:14.5px; background:#E0EEDF; color:#22502A; border:1px solid #BFD9BD; }
+  .mensaje.error{ background:#FFE0D8; color:var(--coral-ink); border-color:#F5BCAE; }
+
+  @media (max-width:720px){
+    .wrap{ padding:0 16px; }
+    .form-grid{ grid-template-columns:1fr; }
+    dl.detalle{ grid-template-columns:1fr; }
+    dl.detalle dd{ border-top:none; padding-top:0; }
+  }
+</style>
+{% block estilos_app %}{% endblock %}
+{% endblock %}
+
+{% block contenido %}
+{% with nombre_url=request.resolver_match.url_name %}
+<nav class="app-nav">
+  <div class="wrap">
+    <a class="app-brand" href="{% url 'bienvenida' %}"><span class="dot"></span>KanbanX</a>
+
+    <ul class="app-menu">
+      <li><a href="{% url 'listado_tableros' %}" class="{% if 'tablero' in nombre_url %}activo{% endif %}">Tableros</a></li>
+      <li><a href="{% url 'listado_columnas' %}" class="{% if 'columna' in nombre_url %}activo{% endif %}">Columnas</a></li>
+      <li><a href="{% url 'listado_tareas' %}" class="{% if 'tarea' in nombre_url %}activo{% endif %}">Tareas</a></li>
+      <li><a href="{% url 'listado_etiquetas' %}" class="{% if 'etiqueta' in nombre_url %}activo{% endif %}">Etiquetas</a></li>
+      <li><a href="{% url 'listado_comentarios' %}" class="{% if 'comentario' in nombre_url %}activo{% endif %}">Comentarios</a></li>
+      <li><a href="{% url 'listado_usuarios' %}" class="{% if 'usuario' in nombre_url %}activo{% endif %}">Usuarios</a></li>
+      <li><a href="{% url 'api-root' %}">API REST</a></li>
+    </ul>
+
+    {% if user.is_authenticated %}
+    <div class="app-user">
+      <span>{{ user.username }}</span>
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button class="btn-salir" type="submit">Salir</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+{% endwith %}
+
+<main class="app-main">
+  <div class="wrap">
+    {% if messages %}
+    <ul class="mensajes">
+      {% for message in messages %}
+      <li class="mensaje {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block contenido_app %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}{{ tablero.nombre }} | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <div class="migas"><a href="{% url 'listado_tableros' %}">Tableros</a> / {{ tablero.id }}</div>
+    <h1>{{ tablero.nombre }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="detalle">
+    <dt>Id</dt><dd>{{ tablero.id }}</dd>
+    <dt>Nombre</dt><dd>{{ tablero.nombre }}</dd>
+    <dt>Descripción</dt><dd>{{ tablero.descripcion|default:"--"|linebreaksbr }}</dd>
+    <dt>Propietario</dt><dd><a href="{% url 'detalle_usuario' tablero.propietario.id %}">{{ tablero.propietario }}</a></dd>
+    <dt>Miembros</dt>
+    <dd>{% for miembro in tablero.miembros.all %}<a href="{% url 'detalle_usuario' miembro.id %}">{{ miembro }}</a>{% if not forloop.last %}, {% endif %}{% empty %}--{% endfor %}</dd>
+    <dt>Estado</dt><dd>{% if tablero.archivado %}Archivado{% else %}Activo{% endif %}</dd>
+    <dt>Fecha Creación</dt><dd>{{ tablero.created_at|date:"d-m-Y H:i" }}</dd>
+    <dt>Fecha Actualización</dt><dd>{{ tablero.updated_at|date:"d-m-Y H:i" }}</dd>
+  </dl>
+
+  <div class="seccion">
+    <h2>Columnas</h2>
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead><tr><th>Orden</th><th>Nombre</th><th>Límite WIP</th><th>Tareas</th><th></th></tr></thead>
+        <tbody>
+          {% for columna in tablero.columnas.all %}
+          <tr>
+            <td>{{ columna.orden }}</td>
+            <td>{{ columna.nombre }}</td>
+            <td>{{ columna.limite_wip|default:"Sin límite" }}</td>
+            <td>{{ columna.tareas.count }}</td>
+            <td><a href="{% url 'detalle_columna' columna.id %}" class="btn btn-info btn-sm">Ver</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="vacio">Este tablero no tiene columnas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="seccion">
+    <h2>Etiquetas</h2>
+    {% for etiqueta in tablero.etiquetas.all %}
+      <a href="{% url 'detalle_etiqueta' etiqueta.id %}" class="badge" style="text-decoration:none;"><span class="color-dot" style="background:{{ etiqueta.color }}"></span>{{ etiqueta.nombre }}</a>
+    {% empty %}
+      <p class="ayuda">Este tablero no tiene etiquetas.</p>
+    {% endfor %}
+  </div>
+
+  <div class="pie-acciones">
+    <a href="{% url 'listado_tableros' %}" class="btn btn-ghost">← Volver</a>
+    <a href="{% url 'editar_tablero' tablero.id %}" class="btn btn-warning">Editar</a>
+    <a href="{% url 'eliminar_tablero' tablero.id %}" class="btn btn-danger">Eliminar</a>
+  </div>
+</div>
+{% endblock %}
