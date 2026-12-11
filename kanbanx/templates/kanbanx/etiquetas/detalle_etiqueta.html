@@ -24,8 +24,8 @@
 
   <div class="pie-acciones">
     <a href="{% url 'listado_etiquetas' %}" class="btn btn-ghost">← Volver</a>
-    <a href="{% url 'editar_etiqueta' etiqueta.id %}" class="btn btn-warning">Editar</a>
-    <a href="{% url 'eliminar_etiqueta' etiqueta.id %}" class="btn btn-danger">Eliminar</a>
+    {% if perms.kanbanx.change_etiqueta %}<a href="{% url 'editar_etiqueta' etiqueta.id %}" class="btn btn-warning">Editar</a>{% endif %}
+    {% if perms.kanbanx.delete_etiqueta %}<a href="{% url 'eliminar_etiqueta' etiqueta.id %}" class="btn btn-danger">Eliminar</a>{% endif %}
   </div>
 </div>
 {% endblock %}

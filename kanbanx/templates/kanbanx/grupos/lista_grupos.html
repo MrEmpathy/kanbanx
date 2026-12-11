@@ -1,0 +1,46 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}Listado de Grupos | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <h1>Grupos</h1>
+    <p>Grupos de usuarios y los permisos que otorgan.</p>
+  </div>
+  {% if perms.auth.add_group %}<a href="{% url 'crear_grupo' %}" class="btn btn-primary">+ Agregar Grupo</a>{% endif %}
+</div>
+
+<div class="tabla-wrap">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Id</th>
+        <th>Nombre</th>
+        <th>Permisos</th>
+        <th>Usuarios</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for grupo in grupos %}
+      <tr>
+        <td>{{ grupo.id }}</td>
+        <td><strong>{{ grupo.name }}</strong></td>
+        <td><span class="badge">{{ grupo.permissions.all|length }} permisos</span></td>
+        <td>{{ grupo.user_set.all|join:", "|default:"--" }}</td>
+        <td>
+          <div class="acciones">
+            <a href="{% url 'detalle_grupo' grupo.id %}" class="btn btn-info btn-sm" title="Detalle Grupo">Ver</a>
+            {% if perms.auth.change_group %}<a href="{% url 'editar_grupo' grupo.id %}" class="btn btn-warning btn-sm" title="Editar Grupo">Editar</a>{% endif %}
+            {% if perms.auth.delete_group %}<a href="{% url 'eliminar_grupo' grupo.id %}" class="btn btn-danger btn-sm" title="Eliminar Grupo">Eliminar</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="vacio">No se encontraron grupos. Ejecuta <code>python manage.py crear_grupos</code>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

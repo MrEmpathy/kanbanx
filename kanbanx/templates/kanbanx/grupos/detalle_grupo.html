@@ -1,0 +1,50 @@
+{% extends 'base_app.html' %}
+
+{% block titulo %}{{ grupo.name }} | KanbanX{% endblock %}
+
+{% block contenido_app %}
+<div class="page-head">
+  <div>
+    <div class="migas"><a href="{% url 'listado_grupos' %}">Grupos</a> / {{ grupo.id }}</div>
+    <h1>{{ grupo.name }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="detalle">
+    <dt>Id</dt><dd>{{ grupo.id }}</dd>
+    <dt>Nombre</dt><dd>{{ grupo.name }}</dd>
+    <dt>Usuarios</dt>
+    <dd>{% for usuario in grupo.user_set.all %}<span class="badge">{{ usuario.username }}</span> {% empty %}--{% endfor %}</dd>
+  </dl>
+
+  <div class="seccion">
+    <h2>Permisos ({{ grupo.permissions.all|length }})</h2>
+    <div class="tabla-wrap">
+      <table class="tabla">
+        <thead>
+          <tr><th>Aplicación</th><th>Modelo</th><th>Código</th><th>Nombre</th></tr>
+        </thead>
+        <tbody>
+          {% for permiso in grupo.permissions.all %}
+          <tr>
+            <td>{{ permiso.content_type.app_label }}</td>
+            <td>{{ permiso.content_type.model }}</td>
+            <td><code>{{ permiso.codename }}</code></td>
+            <td>{{ permiso.name }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="vacio">Este grupo no tiene permisos.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pie-acciones">
+    <a href="{% url 'listado_grupos' %}" class="btn btn-ghost">← Volver</a>
+    {% if perms.auth.change_group %}<a href="{% url 'editar_grupo' grupo.id %}" class="btn btn-warning">Editar</a>{% endif %}
+    {% if perms.auth.delete_group %}<a href="{% url 'eliminar_grupo' grupo.id %}" class="btn btn-danger">Eliminar</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

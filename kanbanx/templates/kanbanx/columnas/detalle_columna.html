@@ -44,8 +44,8 @@
 
   <div class="pie-acciones">
     <a href="{% url 'listado_columnas' %}" class="btn btn-ghost">← Volver</a>
-    <a href="{% url 'editar_columna' columna.id %}" class="btn btn-warning">Editar</a>
-    <a href="{% url 'eliminar_columna' columna.id %}" class="btn btn-danger">Eliminar</a>
+    {% if perms.kanbanx.change_columna %}<a href="{% url 'editar_columna' columna.id %}" class="btn btn-warning">Editar</a>{% endif %}
+    {% if perms.kanbanx.delete_columna %}<a href="{% url 'eliminar_columna' columna.id %}" class="btn btn-danger">Eliminar</a>{% endif %}
   </div>
 </div>
 {% endblock %}

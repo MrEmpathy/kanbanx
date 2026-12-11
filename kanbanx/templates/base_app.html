@@ -9,7 +9,7 @@
     position:sticky; top:0; z-index:10;
   }
   .app-nav .wrap{
-    display:flex; align-items:center; gap:28px;
+    display:flex; align-items:center; gap:20px;
     min-height:64px; flex-wrap:wrap;
   }
   .app-brand{
@@ -19,10 +19,10 @@
     display:flex; align-items:center; gap:8px;
   }
   .app-brand .dot{ width:12px; height:12px; border-radius:3px; background:var(--coral); }
-  .app-menu{ display:flex; gap:4px; list-style:none; flex-wrap:wrap; flex:1; }
+  .app-menu{ display:flex; gap:2px; list-style:none; flex-wrap:wrap; flex:1; }
   .app-menu a{
-    text-decoration:none; font-size:14.5px; font-weight:500;
-    padding:8px 12px; border-radius:7px; color:#D9DCD2;
+    text-decoration:none; font-size:14px; font-weight:500;
+    padding:8px 9px; border-radius:7px; color:#D9DCD2;
   }
   .app-menu a:hover{ background:rgba(255,255,255,.08); color:var(--white); }
   .app-menu a.activo{ background:var(--white); color:var(--ink); }
@@ -146,18 +146,21 @@
     <a class="app-brand" href="{% url 'bienvenida' %}"><span class="dot"></span>KanbanX</a>
 
     <ul class="app-menu">
-      <li><a href="{% url 'listado_tableros' %}" class="{% if 'tablero' in nombre_url %}activo{% endif %}">Tableros</a></li>
-      <li><a href="{% url 'listado_columnas' %}" class="{% if 'columna' in nombre_url %}activo{% endif %}">Columnas</a></li>
-      <li><a href="{% url 'listado_tareas' %}" class="{% if 'tarea' in nombre_url %}activo{% endif %}">Tareas</a></li>
-      <li><a href="{% url 'listado_etiquetas' %}" class="{% if 'etiqueta' in nombre_url %}activo{% endif %}">Etiquetas</a></li>
-      <li><a href="{% url 'listado_comentarios' %}" class="{% if 'comentario' in nombre_url %}activo{% endif %}">Comentarios</a></li>
-      <li><a href="{% url 'listado_usuarios' %}" class="{% if 'usuario' in nombre_url %}activo{% endif %}">Usuarios</a></li>
+      {% if perms.kanbanx.view_tablero %}<li><a href="{% url 'listado_tableros' %}" class="{% if 'tablero' in nombre_url %}activo{% endif %}">Tableros</a></li>{% endif %}
+      {% if perms.kanbanx.view_columna %}<li><a href="{% url 'listado_columnas' %}" class="{% if 'columna' in nombre_url %}activo{% endif %}">Columnas</a></li>{% endif %}
+      {% if perms.kanbanx.view_tarea %}<li><a href="{% url 'listado_tareas' %}" class="{% if 'tarea' in nombre_url %}activo{% endif %}">Tareas</a></li>{% endif %}
+      {% if perms.kanbanx.view_etiqueta %}<li><a href="{% url 'listado_etiquetas' %}" class="{% if 'etiqueta' in nombre_url %}activo{% endif %}">Etiquetas</a></li>{% endif %}
+      {% if perms.kanbanx.view_comentario %}<li><a href="{% url 'listado_comentarios' %}" class="{% if 'comentario' in nombre_url %}activo{% endif %}">Comentarios</a></li>{% endif %}
+      {% if perms.kanbanx.view_usuario %}<li><a href="{% url 'listado_usuarios' %}" class="{% if 'usuario' in nombre_url %}activo{% endif %}">Usuarios</a></li>{% endif %}
+      {% if perms.auth.view_group %}<li><a href="{% url 'listado_grupos' %}" class="{% if 'grupo' in nombre_url %}activo{% endif %}">Grupos</a></li>{% endif %}
       <li><a href="{% url 'api-root' %}">API REST</a></li>
+      <li><a href="{% url 'swagger' %}">Swagger</a></li>
+      <li><a href="{% url 'redoc' %}">ReDoc</a></li>
     </ul>
 
     {% if user.is_authenticated %}
     <div class="app-user">
-      <span>{{ user.username }}</span>
+      <span title="Grupos: {{ user.groups.all|join:', '|default:'sin grupo' }}">{{ user.username }}{% if user.groups.all %} · <small>{{ user.groups.all|join:', ' }}</small>{% elif user.is_superuser %} · <small>superusuario</small>{% endif %}</span>
       <form action="{% url 'logout' %}" method="post">
         {% csrf_token %}
         <button class="btn-salir" type="submit">Salir</button>

@@ -8,7 +8,7 @@
     <h1>Usuarios</h1>
     <p>Personas que trabajan en los tableros.</p>
   </div>
-  <a href="{% url 'crear_usuario' %}" class="btn btn-primary">+ Agregar Usuario</a>
+  {% if perms.kanbanx.add_usuario %}<a href="{% url 'crear_usuario' %}" class="btn btn-primary">+ Agregar Usuario</a>{% endif %}
 </div>
 
 <div class="tabla-wrap">
@@ -36,8 +36,8 @@
         <td>
           <div class="acciones">
             <a href="{% url 'detalle_usuario' usuario.id %}" class="btn btn-info btn-sm" title="Detalle Usuario">Ver</a>
-            <a href="{% url 'editar_usuario' usuario.id %}" class="btn btn-warning btn-sm" title="Editar Usuario">Editar</a>
-            <a href="{% url 'eliminar_usuario' usuario.id %}" class="btn btn-danger btn-sm" title="Eliminar Usuario">Eliminar</a>
+            {% if perms.kanbanx.change_usuario %}<a href="{% url 'editar_usuario' usuario.id %}" class="btn btn-warning btn-sm" title="Editar Usuario">Editar</a>{% endif %}
+            {% if perms.kanbanx.delete_usuario %}<a href="{% url 'eliminar_usuario' usuario.id %}" class="btn btn-danger btn-sm" title="Eliminar Usuario">Eliminar</a>{% endif %}
           </div>
         </td>
       </tr>

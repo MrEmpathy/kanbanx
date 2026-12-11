@@ -8,7 +8,7 @@
     <h1>Tareas</h1>
     <p>Tarjetas de trabajo de todos los tableros.</p>
   </div>
-  <a href="{% url 'crear_tarea' %}" class="btn btn-primary">+ Agregar Tarea</a>
+  {% if perms.kanbanx.add_tarea %}<a href="{% url 'crear_tarea' %}" class="btn btn-primary">+ Agregar Tarea</a>{% endif %}
 </div>
 
 <div class="tabla-wrap">
@@ -36,8 +36,8 @@
         <td>
           <div class="acciones">
             <a href="{% url 'detalle_tarea' tarea.id %}" class="btn btn-info btn-sm" title="Detalle Tarea">Ver</a>
-            <a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-warning btn-sm" title="Editar Tarea">Editar</a>
-            <a href="{% url 'eliminar_tarea' tarea.id %}" class="btn btn-danger btn-sm" title="Eliminar Tarea">Eliminar</a>
+            {% if perms.kanbanx.change_tarea %}<a href="{% url 'editar_tarea' tarea.id %}" class="btn btn-warning btn-sm" title="Editar Tarea">Editar</a>{% endif %}
+            {% if perms.kanbanx.delete_tarea %}<a href="{% url 'eliminar_tarea' tarea.id %}" class="btn btn-danger btn-sm" title="Eliminar Tarea">Eliminar</a>{% endif %}
           </div>
         </td>
       </tr>

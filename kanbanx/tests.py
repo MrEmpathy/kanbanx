@@ -1,3 +1,7 @@
+import io
+
+from django.contrib.auth.models import Group, Permission
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -96,5 +100,111 @@ class AccesoTests(TestCase):
         r = self.client.get(reverse('listado_tableros'))
         self.assertRedirects(r, reverse('login') + '?next=' + reverse('listado_tableros'))
 
-    def test_api_sigue_operativa(self):
+    def test_api_requiere_autenticacion(self):
+        self.assertEqual(self.client.get('/kanbanx/tableros/').status_code, 403)
+
+    def test_api_operativa_con_sesion(self):
+        models.Usuario.objects.create_superuser('admin', 'admin@kanbanx.cl', 'admin1234')
+        self.client.login(username='admin', password='admin1234')
         self.assertEqual(self.client.get('/kanbanx/tableros/').status_code, 200)
+
+    def test_login_y_logout(self):
+        models.Usuario.objects.create_user('ana', password='ClaveSegura.2026')
+        r = self.client.post(reverse('login'), {'username': 'ana', 'password': 'ClaveSegura.2026'})
+        self.assertRedirects(r, reverse('listado_tableros'), fetch_redirect_response=False)
+        self.assertIn('_auth_user_id', self.client.session)
+        r = self.client.post(reverse('logout'))
+        self.assertRedirects(r, reverse('bienvenida'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_incorrecto(self):
+        r = self.client.post(reverse('login'), {'username': 'nadie', 'password': 'x'})
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+
+class PermisosTests(TestCase):
+    """Control de acceso según los grupos creados con "manage.py crear_grupos"."""
+
+    def setUp(self):
+        call_command('crear_grupos', stdout=io.StringIO())
+        self.lector = models.Usuario.objects.create_user('lector', password='ClaveSegura.2026')
+        self.lector.groups.add(Group.objects.get(name='Lectores'))
+        self.editor = models.Usuario.objects.create_user('editor', password='ClaveSegura.2026')
+        self.editor.groups.add(Group.objects.get(name='Editores'))
+        self.jefe = models.Usuario.objects.create_user('jefe', password='ClaveSegura.2026')
+        self.jefe.groups.add(Group.objects.get(name='Administradores'))
+        self.sin_grupo = models.Usuario.objects.create_user('nuevo', password='ClaveSegura.2026')
+        self.tablero = models.Tablero.objects.create(nombre='Tablero', propietario=self.jefe)
+
+    def entrar(self, usuario):
+        self.client.login(username=usuario.username, password='ClaveSegura.2026')
+
+    def test_grupos_creados(self):
+        self.assertEqual(Group.objects.filter(name__in=['Administradores', 'Editores', 'Lectores']).count(), 3)
+
+    def test_lector_puede_ver(self):
+        self.entrar(self.lector)
+        self.assertEqual(self.client.get(reverse('listado_tableros')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalle_tablero', args=[self.tablero.pk])).status_code, 200)
+
+    def test_lector_no_puede_crear_editar_ni_eliminar(self):
+        self.entrar(self.lector)
+        r = self.client.get(reverse('crear_tablero'))
+        self.assertEqual(r.status_code, 403)
+        self.assertContains(r, 'Acceso denegado', status_code=403)
+        self.assertEqual(self.client.get(reverse('editar_tablero', args=[self.tablero.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse('eliminar_tablero', args=[self.tablero.pk])).status_code, 403)
+        self.assertTrue(models.Tablero.objects.filter(pk=self.tablero.pk).exists())
+
+    def test_lector_no_ve_botones_sin_permiso(self):
+        self.entrar(self.lector)
+        r = self.client.get(reverse('listado_tableros'))
+        self.assertNotContains(r, reverse('crear_tablero'))
+        self.assertNotContains(r, reverse('listado_usuarios'))
+
+    def test_editor_puede_crear_pero_no_eliminar_tablero(self):
+        self.entrar(self.editor)
+        self.assertEqual(self.client.get(reverse('crear_tablero')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('eliminar_tablero', args=[self.tablero.pk])).status_code, 403)
+
+    def test_usuario_sin_grupo_recibe_403(self):
+        self.entrar(self.sin_grupo)
+        self.assertEqual(self.client.get(reverse('listado_tableros')).status_code, 403)
+
+    def test_solo_administradores_gestionan_grupos(self):
+        self.entrar(self.editor)
+        self.assertEqual(self.client.get(reverse('listado_grupos')).status_code, 403)
+        self.client.logout()
+        self.entrar(self.jefe)
+        self.assertEqual(self.client.get(reverse('listado_grupos')).status_code, 200)
+        r = self.client.post(reverse('crear_grupo'), {
+            'name': 'Invitados',
+            'permissions': [Permission.objects.get(codename='view_tablero').pk],
+            'usuarios': [self.sin_grupo.pk]})
+        self.assertRedirects(r, reverse('listado_grupos'))
+        grupo = Group.objects.get(name='Invitados')
+        self.assertIn(self.sin_grupo, grupo.user_set.all())
+        self.assertEqual(grupo.permissions.count(), 1)
+
+    def test_api_respeta_permisos(self):
+        self.entrar(self.lector)
+        self.assertEqual(self.client.get('/kanbanx/tableros/').status_code, 200)
+        r = self.client.post('/kanbanx/tableros/', {'nombre': 'API', 'propietario': self.lector.pk})
+        self.assertEqual(r.status_code, 403)
+        self.client.logout()
+        self.entrar(self.sin_grupo)
+        self.assertEqual(self.client.get('/kanbanx/tableros/').status_code, 403)
+
+
+class DocumentacionTests(TestCase):
+    def test_swagger_operativo(self):
+        self.assertEqual(self.client.get(reverse('swagger')).status_code, 200)
+        r = self.client.get('/swagger.json')
+        self.assertEqual(r.status_code, 200)
+        esquema = r.json()
+        self.assertEqual(esquema['basePath'], '/kanbanx')
+        self.assertIn('/tareas/', esquema['paths'])
+
+    def test_redoc_operativo(self):
+        self.assertEqual(self.client.get(reverse('redoc')).status_code, 200)
