@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import Group, Permission
 
 from . import models as mo
 
@@ -365,3 +366,63 @@ class FormularioLogin(AuthenticationForm):
             }
         )
     )
+
+
+class CampoPermisos(forms.ModelMultipleChoiceField):
+    """Muestra cada permiso como "Modelo: acción" en vez de "app | modelo | nombre"."""
+
+    ACCIONES = {'view': 'ver', 'add': 'agregar', 'change': 'editar', 'delete': 'eliminar'}
+
+    def label_from_instance(self, permiso):
+        accion = permiso.codename.split('_', 1)[0]
+        modelo = permiso.content_type.model_class()
+        nombre_modelo = modelo._meta.verbose_name_plural if modelo else permiso.content_type.model
+        return f'{str(nombre_modelo).capitalize()}: {self.ACCIONES.get(accion, accion)}'
+
+
+class FormularioGrupo(forms.ModelForm):
+    permissions = CampoPermisos(
+        label='Permisos',
+        queryset=Permission.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        help_text='Permisos de modelo que tendrán los usuarios del grupo.'
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        label='Usuarios',
+        queryset=mo.Usuario.objects.order_by('username'),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        help_text='Usuarios que pertenecen al grupo.'
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions']
+        labels = {'name': 'Nombre'}
+        widgets = {
+            'name': forms.TextInput(
+                attrs={
+                    'type': 'text',
+                    'class': 'form-control',
+                    'placeholder': 'Nombre del grupo...'
+                }
+            )
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Solo los permisos de la aplicación y los de usuarios/grupos;
+        # se excluyen los internos (admin, contenttypes, sessions...).
+        self.fields['permissions'].queryset = (
+            Permission.objects.select_related('content_type')
+            .filter(content_type__app_label='kanbanx')
+            | Permission.objects.select_related('content_type')
+            .filter(content_type__app_label='auth', content_type__model='group')
+        ).order_by('content_type__app_label', 'content_type__model', 'id')
+        if self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def _save_m2m(self):
+        super()._save_m2m()
+        self.instance.user_set.set(self.cleaned_data['usuarios'])

@@ -56,6 +56,13 @@ urlpatterns = [
     path('comentarios/<int:pk>/editar_comentario', views.ActualizarComentario.as_view(), name='editar_comentario'),
     path('comentarios/<int:pk>/eliminar_comentario', views.EliminarComentario.as_view(), name='eliminar_comentario'),
 
+    # Grupos y permisos
+    path('grupos/listado_grupos', views.ListadoGrupos.as_view(), name='listado_grupos'),
+    path('grupos/crear_grupo', views.CrearGrupo.as_view(), name='crear_grupo'),
+    path('grupos/<int:pk>/detalle_grupo', views.DetalleGrupo.as_view(), name='detalle_grupo'),
+    path('grupos/<int:pk>/editar_grupo', views.ActualizarGrupo.as_view(), name='editar_grupo'),
+    path('grupos/<int:pk>/eliminar_grupo', views.EliminarGrupo.as_view(), name='eliminar_grupo'),
+
     # API REST
     path('', include(enrutador.urls)),
 ]

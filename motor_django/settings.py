@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_yasg',
     'kanbanx',
 ]
 
@@ -130,13 +131,31 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# Autenticación
+# Autenticación y sesiones
+# https://docs.djangoproject.com/en/6.1/topics/auth/default/
 
 LOGIN_URL = 'login'
 
 LOGIN_REDIRECT_URL = 'listado_tableros'
 
 LOGOUT_REDIRECT_URL = 'bienvenida'
+
+# La sesión se guarda en la base de datos (tabla django_session) y dura
+# SESSION_COOKIE_AGE segundos; además expira al cerrar el navegador.
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+
+SESSION_COOKIE_AGE = config('SESSION_COOKIE_AGE', default=3600, cast=int)
+
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# La cookie de sesión no es accesible desde JavaScript.
+SESSION_COOKIE_HTTPONLY = True
+
+# En producción (HTTPS) activar estas variables en el .env para que las
+# cookies de sesión y CSRF solo viajen cifradas.
+SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=False, cast=bool)
+
+CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=False, cast=bool)
 
 
 # Email
@@ -153,6 +172,19 @@ MAILERS = {
 # https://www.django-rest-framework.org/api-guide/settings/
 
 REST_FRAMEWORK = {
+    # La API usa la misma sesión de Django que el CRUD web (login/logout).
+    # BasicAuthentication permite probarla también desde Swagger o curl.
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+
+    # Cada petición exige usuario autenticado y el permiso del modelo
+    # correspondiente (view_, add_, change_, delete_).
+    'DEFAULT_PERMISSION_CLASSES': [
+        'kanbanx.permisos.PermisosModeloConLectura',
+    ],
+
     # Formato de salida global para campos DateTimeFields
     'DATETIME_FORMAT': '%Y-%m-%d %H:%M:%S',
 
@@ -164,4 +196,22 @@ REST_FRAMEWORK = {
 
     # Formatos de entrada global aceptados por campos DateFields
     'DATE_INPUT_FORMATS': ['%d-%m-%Y', 'iso-8601'],
+}
+
+
+# drf-yasg (Swagger y ReDoc)
+# https://drf-yasg.readthedocs.io/en/stable/settings.html
+
+SWAGGER_SETTINGS = {
+    # Swagger usa la sesión de Django: el botón "Django Login" lleva al login.
+    'USE_SESSION_AUTH': True,
+    'LOGIN_URL': '/login/',
+    'LOGOUT_URL': '/logout/',
+    'SECURITY_DEFINITIONS': {
+        'basic': {'type': 'basic'},
+    },
+}
+
+REDOC_SETTINGS = {
+    'LAZY_RENDERING': False,
 }
