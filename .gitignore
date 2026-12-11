@@ -148,10 +148,11 @@ activemq-data/
 *.sage.py
 
 # Environments
+# .env tiene credenciales y la SECRET_KEY: nunca se sube. Sí se sube .env.example.
+.env
 env
 .envrc
 .venv
-.env.example
 env/
 venv/
 ENV/
